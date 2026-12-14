@@ -55,6 +55,9 @@ its MongoDB adapter hangs with `mongodb` v7.
   suites, then the type check
 - The types are checked with TypeScript 7 (`--module nodenext`): TypeScript
   7 removed `--moduleResolution node`
+- Dependabot leaves the majors of `nano` and `express` alone: the core is
+  verified with nano 10, and `express` is the Express 4 of the compatibility
+  suite (Express 5 is installed as the alias `express5`)
 - Workflows on GitHub Actions for the tests and for the release on a tag
   `v*`; Dependabot. The integration job installs the core from the
   `biggora/caminte` repository, because the published `caminte@0.4.1`

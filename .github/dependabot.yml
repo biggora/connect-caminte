@@ -10,6 +10,15 @@ updates:
     labels:
       - 'dependencies'
       - 'npm'
+    ignore:
+      # nano 11 has no callback API, and it needs Node.js 22: the core is
+      # verified with nano 10
+      - dependency-name: 'nano'
+        update-types: ['version-update:semver-major']
+      # express 4 is what the compatibility suite tests under that name;
+      # Express 5 is installed as the alias express5
+      - dependency-name: 'express'
+        update-types: ['version-update:semver-major']
     groups:
       # one pull request for the minor and patch updates of the toolchain
       toolchain:
