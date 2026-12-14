@@ -40,7 +40,7 @@ jobs:
 
     strategy:
       fail-fast: false
-    matrix:
+      matrix:
         node-version: [20.x, 22.x, 24.x]
 
     # the features, the security, the Express and the typing suites; the
@@ -49,6 +49,16 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # the published caminte 0.4.1 is the code of 2018: its redis adapter cannot
+      # be loaded with redis v4, its mongodb adapter hangs with mongodb v7, and it
+      # cannot run on Node.js 24 (util.isError). The store is tested with the core
+      # as it is in its repository, packed and installed as the published package.
+      - name: Checkout the caminte core
+        uses: actions/checkout@v4
+        with:
+          repository: biggora/caminte
+          path: caminte-core
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -56,7 +66,10 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci
+        run: |
+          npm ci
+          npm pack --ignore-scripts ./caminte-core --pack-destination /tmp
+          npm install --no-save --ignore-scripts /tmp/caminte-*.tgz
 
       - name: Test
         run: npm run test:features && npm run test:security && npm run test:express && npm run check:types
@@ -94,9 +107,8 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-    # the redis and mongo adapters of the published caminte 0.4.1 cannot
-    # load the current drivers; the store is tested with the core as it
-    # is on the master of its repository
+      # the same core as in the test job: the published caminte 0.4.1 cannot
+      # be loaded with the current redis and mongodb drivers
       - name: Checkout the caminte core
         uses: actions/checkout@v4
         with:
@@ -112,7 +124,10 @@ jobs:
       - name: Install dependencies
         run: |
           npm ci
-          npm install --no-save ./caminte-core
+          # packed and installed as the published package would be: a link to
+          # the folder would bring the node_modules of that checkout into the tree
+          npm pack --ignore-scripts ./caminte-core --pack-destination /tmp
+          npm install --no-save --ignore-scripts /tmp/caminte-*.tgz
 
       - name: Run the integration suite
         run: npm run test:integration
