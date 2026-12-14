@@ -1,54 +1,58 @@
-ISTANBUL = `which istanbul`
-MOCHA = `which _mocha`
+MOCHA = npx mocha
 MOCHA_REPORTER = spec
-MOCHA_RUN = $(MOCHA) -r should -R $(MOCHA_REPORTER)
-MOCHA_WATCH = $(MOCHA) -r should -R $(MOCHA_REPORTER) -w
-MOCHA_COV = $(ISTANBUL) cover $(MOCHA) --  --timeout 5000 -r should -u exports -R $(MOCHA_REPORTER)
-JSHINT = $(which jshint)
+NYC = npx nyc
 
 check:
-	@jshint ./lib
+	@npm run lint
 
-test: test-sqlite test-mysql test-redis test-mongo
+# the redis and mongo servers; CC_REDIS_PORT / CC_MONGO_PORT move their ports
+integration:
+	@$(MOCHA) test/integration --exit --timeout 20000 -r should -R $(MOCHA_REPORTER)
 
-test-cov: clear
-	@CAMINTE_DRIVER=mariadb $(MOCHA_COV)
+test-security:
+	@$(MOCHA) test/security --exit --timeout 5000 -r should -R $(MOCHA_REPORTER)
+
+test-memory:
+	@CAMINTE_DRIVER=memory $(MOCHA) test/test.js --exit --timeout 5000 -r should -R $(MOCHA_REPORTER)
+
+test: test-memory test-security
+
+test-all: test-sqlite test-mysql test-redis test-mongo
 
 test-mysql:
-	@CAMINTE_DRIVER=mysql $(MOCHA) --timeout 5000 -r should -R $(MOCHA_REPORTER)
+	@CAMINTE_DRIVER=mysql $(MOCHA) test/test.js --exit --timeout 5000 -r should -R $(MOCHA_REPORTER)
 
 test-mariadb:
-	@CAMINTE_DRIVER=mariadb $(MOCHA) --timeout 5000 -r should -R $(MOCHA_REPORTER)
+	@CAMINTE_DRIVER=mariadb $(MOCHA) test/test.js --exit --timeout 5000 -r should -R $(MOCHA_REPORTER)
 
 test-sqlite:
-	@CAMINTE_DRIVER=sqlite $(MOCHA) --timeout 5000 -r should -R $(MOCHA_REPORTER)
+	@CAMINTE_DRIVER=sqlite $(MOCHA) test/test.js --exit --timeout 5000 -r should -R $(MOCHA_REPORTER)
 
 test-postgres:
-	@CAMINTE_DRIVER=postgres $(MOCHA) --timeout 5000 -r should -R $(MOCHA_REPORTER)
+	@CAMINTE_DRIVER=postgres $(MOCHA) test/test.js --exit --timeout 5000 -r should -R $(MOCHA_REPORTER)
 
 test-firebird:
-	@CAMINTE_DRIVER=firebird $(MOCHA) --timeout 5000 -r should -R $(MOCHA_REPORTER)
+	@CAMINTE_DRIVER=firebird $(MOCHA) test/test.js --exit --timeout 5000 -r should -R $(MOCHA_REPORTER)
 
 test-redis:
-	@CAMINTE_DRIVER=redis $(MOCHA) --timeout 5000 -r should -R $(MOCHA_REPORTER)
+	@CAMINTE_DRIVER=redis $(MOCHA) test/test.js --exit --timeout 5000 -r should -R $(MOCHA_REPORTER)
 
 test-mongo:
-	@CAMINTE_DRIVER=mongo $(MOCHA) --timeout 5000 -r should -R $(MOCHA_REPORTER)
+	@CAMINTE_DRIVER=mongo $(MOCHA) test/test.js --exit --timeout 5000 -r should -R $(MOCHA_REPORTER)
 
 test-tingo:
-	@CAMINTE_DRIVER=tingo $(MOCHA) --timeout 5000 -r should -R $(MOCHA_REPORTER)
+	@CAMINTE_DRIVER=tingo $(MOCHA) test/test.js --exit --timeout 5000 -r should -R $(MOCHA_REPORTER)
 
 test-rethinkdb:
-	@CAMINTE_DRIVER=rethinkdb $(MOCHA) --timeout 5000 -r should -R $(MOCHA_REPORTER)
+	@CAMINTE_DRIVER=rethinkdb $(MOCHA) test/test.js --exit --timeout 5000 -r should -R $(MOCHA_REPORTER)
 
 test-neo4j:
-	@CAMINTE_DRIVER=neo4j $(MOCHA) --timeout 5000 -r should -R $(MOCHA_REPORTER)
+	@CAMINTE_DRIVER=neo4j $(MOCHA) test/test.js --exit --timeout 5000 -r should -R $(MOCHA_REPORTER)
 
 test-arango:
-	@CAMINTE_DRIVER=arango $(MOCHA) --timeout 5000 -r should -R $(MOCHA_REPORTER)
+	@CAMINTE_DRIVER=arango $(MOCHA) test/test.js --exit --timeout 5000 -r should -R $(MOCHA_REPORTER)
 
 clear:
 	@rm -rf coverage
 
-.PHONY: test
-.PHONY: doc
+.PHONY: check integration test test-all test-security test-memory clear

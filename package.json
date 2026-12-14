@@ -5,7 +5,10 @@
   "homepage": "https://github.com/biggora/connect-caminte/",
   "repository": {
     "type": "git",
-    "url": "git://github.com/biggora/connect-caminte.git"
+    "url": "git+https://github.com/biggora/connect-caminte.git"
+  },
+  "bugs": {
+    "url": "https://github.com/biggora/connect-caminte/issues"
   },
   "author": {
     "name": "Aleksej Gordejev",
@@ -32,46 +35,56 @@
     "neo4j"
   ],
   "main": "./index.js",
+  "types": "./types/index.d.ts",
+  "files": [
+    "index.js",
+    "lib/",
+    "types/index.d.ts",
+    "CHANGELOG.md"
+  ],
   "scripts": {
-    "test": "make test"
-  },
-  "directories": {
-    "lib": "lib",
-    "media": "media",
-    "tests": "tests"
+    "lint": "eslint index.js lib test",
+    "test": "mocha test/features.test.js test/security/*.test.js test/express-compat.test.js test/integration/*.test.js --timeout 10000 --exit && tsc --noEmit --strict --esModuleInterop --skipLibCheck --target ES2020 --module commonjs --moduleResolution node types/index.d.ts test/types-smoke.ts",
+    "test:features": "mocha test/features.test.js --timeout 5000 --exit",
+    "test:security": "mocha test/security/*.test.js --timeout 5000 --exit",
+    "test:express": "mocha test/express-compat.test.js --timeout 10000 --exit",
+    "test:integration": "mocha test/integration/*.test.js --timeout 20000 --exit",
+    "test:all": "mocha test/features.test.js test/security/*.test.js test/express-compat.test.js test/integration/*.test.js --timeout 10000 --exit",
+    "test:legacy": "make test",
+    "check:types": "tsc --noEmit --strict --esModuleInterop --skipLibCheck --target ES2020 --module commonjs --moduleResolution node types/index.d.ts test/types-smoke.ts"
   },
   "engines": {
-    "node": ">=0.8"
+    "node": ">=18.0.0"
   },
   "dependencies": {
-    "caminte": ">= 0.1.5"
+    "caminte": "^0.4.1"
   },
   "devDependencies": {
-    "mocha": "latest",
-    "should": "latest",
-    "superagent": "latest",
-    "istanbul": "latest",
-    "jshint": "2.x",
-    "express": ">= 4.0.0",
-    "express-session": ">= 1.0.0",
-    "cookie-parser": ">= 1.0.0",
-    "arangojs": "latest",
-    "caminte": "latest",
-    "generic-pool": "latest",
-    "moment": "latest",
-    "async": "latest",
-    "cradle": "latest",
-    "mongodb": "latest",
-    "mysql": "latest",
-    "nano": "latest",
-    "node-firebird": "latest",
-    "node-neo4j": "latest",
-    "pg": "latest",
-    "redis": "latest",
-    "rethinkdb": "latest",
-    "riak-js": "latest",
-    "sqlite3": "latest",
-    "tingodb": "latest",
-    "underscore": "latest"
+    "@eslint/js": "^10.0.1",
+    "@types/express-session": "^1.18.4",
+    "arangojs": "^10.7.0",
+    "async": "^3.2.5",
+    "cookie-parser": "^1.4.7",
+    "eslint": "^10.17.0",
+    "express": "^4.21.0",
+    "express-session": "^1.18.1",
+    "express5": "npm:express@^5.0.1",
+    "generic-pool": "^3.9.0",
+    "globals": "^17.15.0",
+    "mocha": "^12.0.3",
+    "moment": "^2.31.0",
+    "mongodb": "^7.10.0",
+    "mysql2": "^3.26.6",
+    "nano": "^10.1.4",
+    "node-firebird": "2.27.1",
+    "nyc": "^18.0.0",
+    "pg": "^8.23.1",
+    "redis": "^4.6.0",
+    "rethinkdb": "^2.4.0",
+    "should": "^13.2.1",
+    "sqlite3": "^6.0.1",
+    "superagent": "^10.0.2",
+    "tingodb": "^0.6.1",
+    "typescript": "^5.3.3"
   }
 }

@@ -58,7 +58,6 @@ describe(driver + ' - Session store:', function () {
             collection: 'session',
             db: db,
             clear_interval: 60, // 1 min
-            secret: "feb722690aeccfa92ca9ee6fdf06e55a",
             maxAge: maxAge
         }, function () {
             setTimeout(function () {

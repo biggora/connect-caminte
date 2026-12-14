@@ -1,6 +1,5 @@
-[![Build Status](https://travis-ci.org/biggora/connect-caminte.png?branch=master)](https://travis-ci.org/biggora/connect-caminte)
-[![Dependency Status](https://gemnasium.com/biggora/connect-caminte.png)](https://gemnasium.com/biggora/connect-caminte)
-[![NPM version](https://badge.fury.io/js/connect-caminte.png)](http://badge.fury.io/js/connect-caminte)
+[![CI](https://github.com/biggora/connect-caminte/actions/workflows/ci.yml/badge.svg)](https://github.com/biggora/connect-caminte/actions/workflows/ci.yml)
+[![NPM version](https://badge.fury.io/js/connect-caminte.svg)](https://badge.fury.io/js/connect-caminte)
 # CrossDB Session Storage for [Connect](http://www.senchalabs.org/connect/)
 
 connect-caminte is a Cross DataBase session store for [Connect](http://www.senchalabs.org/connect/) backed by [CaminteJS](http://www.camintejs.com/)
@@ -31,100 +30,114 @@ connect-caminte is a Cross DataBase session store for [Connect](http://www.sench
 ## Installation
 
 Installation is done using the Node Package Manager (npm). If you don't have npm installed on your system you can download it from [npmjs.org](http://npmjs.org/)
-To install connect-caminte:
+To install connect-caminte in your project:
 
-    $ npm install -g connect-caminte
+    $ npm install connect-caminte
 
-## Usage overview (for Express 3)
+CaminteJS has no runtime dependency of its own: install the driver of your
+database in your project as well, for example
 
-```js
-var express = require('express'),
-CaminteStore = require('connect-caminte')(express),
-app = express();
+    $ npm install redis
 
-app.use(express.cookieParser());
-app.use(express.session({
-    cookie: {
-        maxAge: 60000 // 1 min as example
-    },
-    secret: "Wild CaminteJS",
-    store: new CaminteStore({
-                                driver: 'sqlite3',
-                                collection: 'mysession',
-                                db: {
-                                     database: "./db/data.db"
-                                },
-                                maxAge: 300000, // 3 min
-                                clear_interval: 60 // 1 min
-                            })
-}));
+The store needs the current `caminte` core. The `caminte@0.4.1` on npm is the
+code of 2018; its Redis adapter cannot be loaded with `redis` v4, and its
+MongoDB adapter hangs with `mongodb` v7.
 
-app.get('/', function(req, res){
- var sess = req.session;
-      if (sess.views) {
-        res.send('<p>views: ' + sess.views + '</p>'
-         + '<p>expires in: ' + (sess.cookie.maxAge / 1000) + 's</p>');
-        sess.views++;
-      } else {
-        sess.views = 1;
-        res.send('welcome to the session demo. refresh!');
-      }
-});
-
-app.listen(3000);
-```
-
-## Usage overview (for Express 4)
+## Usage (Express 4 and Express 5)
 
 ```js
-var express = require('express');
-var cookieParser = require('cookie-parser');
-var session = require('express-session');
-var CaminteStore = require('connect-caminte')(session);
-var app = express();
+const express = require('express');
+const cookieParser = require('cookie-parser');
+const session = require('express-session');
+const CaminteStore = require('connect-caminte')(session);
+const app = express();
 
 app.use(cookieParser());
 app.use(session({
+    name: 'connect.sid',
+    // Never hardcode secrets: read them from the environment.
+    secret: process.env.SESSION_SECRET || 'replace-me-via-SESSION_SECRET-env-var',
+    resave: false,
+    saveUninitialized: false,
     cookie: {
-        maxAge: 60000 // 1 min as example
+        maxAge: 60000,      // 1 min as example
+        httpOnly: true,
+        sameSite: 'lax'
     },
-    secret: "Wild CaminteJS",
     store: new CaminteStore({
-                                driver: 'sqlite3',
-                                collection: 'mysession',
-                                db: {
-                                     database: "./db/data.db"
-                                },
-                                maxAge: 300000, // 3 min
-                                clear_interval: 60 // 1 min
-                            })
+        driver: 'redis',            // any caminte driver: memory, redis, mongo, mysql, sqlite3, ...
+        collection: 'mysession',
+        db: {
+            host: '127.0.0.1',
+            port: 6379
+        },
+        maxAge: 300000,             // 5 min
+        clear_interval: 60,         // 1 min (0 = disabled)
+        // Optional AES-256-GCM encryption of session data at rest:
+        // encrypt: true,
+        // encryptionSecret: process.env.SESSION_ENCRYPTION_SECRET,
+    })
 }));
 
-app.get('/', function(req, res){
- var sess = req.session;
-      if (sess.views) {
+app.get('/', function (req, res) {
+    var sess = req.session;
+    if (sess.views) {
         res.send('<p>views: ' + sess.views + '</p>'
-         + '<p>expires in: ' + (sess.cookie.maxAge / 1000) + 's</p>');
+            + '<p>expires in: ' + (sess.cookie.maxAge / 1000) + 's</p>');
         sess.views++;
-      } else {
+    } else {
         sess.views = 1;
         res.send('welcome to the session demo. refresh!');
-      }
+    }
 });
 
 app.listen(3000);
 ```
 
+Works the same on Express 5 — the middleware stack (`cookie-parser` +
+`express-session`) is router-agnostic; only swap `require('express')` for
+Express 5's version.
+
 ## Options
-  * `driver` Database driver name
+  * `driver` Database driver name (`memory` by default)
   * `collection` Store collection to host sessions. 'session' by default.
-  * `clear_interval` sec. to check expired sessions to remove on db
+  * `clear_interval` sec. to check expired sessions to remove on db (0 = disabled). The timer is unref()ed and never keeps the process alive.
+  * `maxAge` Default session lifetime in ms (used when the session cookie carries no expiry)
   * `db`
      *  `host` server host
      *  `port` server port
      *  `database` database name (path to file for sqlite)
      *  `username` database user
      *  `password` database user password
+  * `serializer` Custom serializer with `stringify`/`parse` methods (default: JSON)
+  * `encrypt` Enable AES-256-GCM encryption of session data at rest (default: false)
+  * `encryptionSecret` Required when `encrypt: true` — the store refuses to start (throws) without it
+  * `pooling` Enable connection pooling management. Honest per driver: honoured by `mysql`/`mariadb` (pool + `connectionLimit`) and `mongo`/`mongodb` (`poolSize`/`minPoolSize`); reported as `pool_supported: false` in `stats()` for all other drivers.
+  * `poolSize` Maximum pool connections (default: 10)
+  * `poolMin` Minimum pool connections (honoured by the mongo driver)
+
+## Monitoring
+
+`stats(callback)` returns a point-in-time snapshot (session counts,
+encryption/pooling/native-TTL flags, memory usage). `healthCheck(callback, {expiredThreshold})`
+verifies connectivity and warns — emitting a `'warning'` event — when the
+ratio of expired sessions exceeds the threshold (default 0.5).
+
+```js
+store.on('warning', function (err, info) {
+    console.error(err.message, info && info.expiredRatio);
+});
+store.healthCheck(function (err, healthy, info) {
+    console.log('healthy:', healthy, info);
+}, { expiredThreshold: 0.3 });
+```
+
+Shutdown the store (and its database connection) on process exit:
+
+```js
+store.shutdown(function () { /* connection closed */ });
+// close() is an alias of shutdown()
+```
 
 
 ## In the Wild
