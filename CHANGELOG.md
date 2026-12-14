@@ -60,6 +60,23 @@ its MongoDB adapter hangs with `mongodb` v7.
   suite (Express 5 is installed as the alias `express5`)
 - `overrides` in `package.json` install glob 15 and minimatch 11 for mocha
   and nyc, which ask for the versions that have advisories of December 2026
+- `overrides` in `package.json` also install tar 8 and node-gyp 13 for
+  sqlite3, which asks for tar 7 and node-gyp 12: tar 7 has the advisories
+  of December 2026 and no 7.x is patched, and node-gyp 12 cannot extract
+  the headers with tar 8. Both need Node.js 22. On Node.js 20 npm warns
+  about tar and installs no node-gyp, so a build uses the node-gyp of npm.
+  `make test-sqlite` passes on Node.js 20, 22 and 24 with the prebuilt
+  binary of sqlite3. sqlite3 6.0.1 extracts its sources with the
+  synchronous interface of tar 7: with tar 8 its `VERSION` file stays, the
+  one that conflicts with the C++20 `<version>` header on Windows and
+  macOS, so a build of sqlite3 from source is affected there. The same
+  overrides are in the `caminte` repository.
+- `overrides` in `package.json` also install uuid 11.1.1 in place of the
+  uuid 3 that the published `caminte` 0.4.1 depends on and that has an
+  advisory of December 2026. The Couchbase adapter of that `caminte` calls
+  `uuid.v1()`, which uuid 11 has as well. The override holds for this
+  repository only: an application that installs `caminte` 0.4.1 gets the
+  uuid 3 from it until the core is published without it.
 - Workflows on GitHub Actions for the tests and for the release on a tag
   `v*`; Dependabot. The integration job installs the core from the
   `biggora/caminte` repository, because the published `caminte@0.4.1`
