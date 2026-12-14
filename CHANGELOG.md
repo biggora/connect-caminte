@@ -58,6 +58,8 @@ its MongoDB adapter hangs with `mongodb` v7.
 - Dependabot leaves the majors of `nano` and `express` alone: the core is
   verified with nano 10, and `express` is the Express 4 of the compatibility
   suite (Express 5 is installed as the alias `express5`)
+- `overrides` in `package.json` install glob 15 and minimatch 11 for mocha
+  and nyc, which ask for the versions that have advisories of December 2026
 - Workflows on GitHub Actions for the tests and for the release on a tag
   `v*`; Dependabot. The integration job installs the core from the
   `biggora/caminte` repository, because the published `caminte@0.4.1`
