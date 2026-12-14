@@ -19,7 +19,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -47,14 +47,14 @@ jobs:
     # integration suite is left out here, it skips without its servers
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # the published caminte 0.4.1 is the code of 2018: its redis adapter cannot
       # be loaded with redis v4, its mongodb adapter hangs with mongodb v7, and it
       # cannot run on Node.js 24 (util.isError). The store is tested with the core
       # as it is in its repository, packed and installed as the published package.
       - name: Checkout the caminte core
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: biggora/caminte
           path: caminte-core
@@ -105,12 +105,12 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # the same core as in the test job: the published caminte 0.4.1 cannot
       # be loaded with the current redis and mongodb drivers
       - name: Checkout the caminte core
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: biggora/caminte
           path: caminte-core
