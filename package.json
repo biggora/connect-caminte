@@ -44,14 +44,14 @@
   ],
   "scripts": {
     "lint": "eslint index.js lib test",
-    "test": "mocha test/features.test.js test/security/*.test.js test/express-compat.test.js test/integration/*.test.js --timeout 10000 --exit && tsc --noEmit --strict --esModuleInterop --skipLibCheck --target ES2020 --module commonjs --moduleResolution node types/index.d.ts test/types-smoke.ts",
+    "test": "mocha test/features.test.js test/security/*.test.js test/express-compat.test.js test/integration/*.test.js --timeout 10000 --exit && tsc --noEmit --strict --esModuleInterop --skipLibCheck --target ES2020 --module nodenext --moduleResolution nodenext types/index.d.ts test/types-smoke.ts",
     "test:features": "mocha test/features.test.js --timeout 5000 --exit",
     "test:security": "mocha test/security/*.test.js --timeout 5000 --exit",
     "test:express": "mocha test/express-compat.test.js --timeout 10000 --exit",
     "test:integration": "mocha test/integration/*.test.js --timeout 20000 --exit",
     "test:all": "mocha test/features.test.js test/security/*.test.js test/express-compat.test.js test/integration/*.test.js --timeout 10000 --exit",
     "test:legacy": "make test",
-    "check:types": "tsc --noEmit --strict --esModuleInterop --skipLibCheck --target ES2020 --module commonjs --moduleResolution node types/index.d.ts test/types-smoke.ts"
+    "check:types": "tsc --noEmit --strict --esModuleInterop --skipLibCheck --target ES2020 --module nodenext --moduleResolution nodenext types/index.d.ts test/types-smoke.ts"
   },
   "engines": {
     "node": ">=18.0.0"
@@ -85,6 +85,6 @@
     "sqlite3": "^6.0.1",
     "superagent": "^10.0.2",
     "tingodb": "^0.6.1",
-    "typescript": "^5.3.3"
+    "typescript": "^7.0.2"
   }
 }

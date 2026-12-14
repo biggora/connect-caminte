@@ -53,6 +53,8 @@ its MongoDB adapter hangs with `mongodb` v7.
 - `npm run lint` (ESLint 10 with a flat config); `npm test` runs the
   feature, the security, the Express compatibility and the integration
   suites, then the type check
+- The types are checked with TypeScript 7 (`--module nodenext`): TypeScript
+  7 removed `--moduleResolution node`
 - Workflows on GitHub Actions for the tests and for the release on a tag
   `v*`; Dependabot. The integration job installs the core from the
   `biggora/caminte` repository, because the published `caminte@0.4.1`
