@@ -317,11 +317,13 @@ describe('Session Store Security', function () {
           // instead of being lost.
           should.exist(sess.created);
           new Date(sess.created).toISOString().should.equal('2024-01-01T00:00:00.000Z');
-          // Buffer values survive (previously destroyed to {}): the JSON
-          // storage encodes them as {type:'Buffer',data:[...]} and the
+          // Buffer values survive (previously destroyed to {}): caminte@1.0.1+
+          // keeps Buffer instances intact on the memory adapter, while JSON
+          // storage encodes them as {type:'Buffer',data:[...]}. Either way the
           // original bytes are fully recoverable.
           should.exist(sess.blob);
-          Buffer.from(sess.blob.data).toString('utf8').should.equal('hello binary');
+          var recoveredBlob = Buffer.isBuffer(sess.blob) ? sess.blob : Buffer.from(sess.blob.data);
+          recoveredBlob.toString('utf8').should.equal('hello binary');
           // The store's own expires column must be a valid Date matching
           // cookie._expires (was an Invalid Date with the old sanitizer)
           store.Session.findOne({ sid: VALID_SID }).run(function (err, rec) {
