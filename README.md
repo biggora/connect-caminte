@@ -6,6 +6,11 @@ connect-caminte is a Cross DataBase session store for [Connect](http://www.sench
 
 ## Supported Databases
 
+Supports all CaminteJS adapters:
+
+    memory, redis, mongodb, mongoose, mysql, mariadb, postgres, sqlite3, firebird,
+    couchdb (nano), couchbase, rethinkdb, neo4j, arango, cassandra, tingodb, riak
+
 <table>
     <tr>
       <td><img width="100" src="https://github.com/biggora/caminte/raw/master/media/memory.png"/></td>
@@ -170,7 +175,7 @@ A session id has to be 16 to 128 characters of letters, digits, `-` and
 ## Documentation
 
 - [Changelog](./CHANGELOG.md)
-- [Migration guide](./docs/MIGRATION.md) - from 0.0.4 on npm to this version
+- [Migration guide](./docs/MIGRATION.md) - from 0.0.4 to 1.0.0
 - [Express 5 compatibility](./docs/EXPRESS5-COMPAT.md)
 - [Security configuration](./docs/SECURITY.md) - encryption, cookies, shutdown, pooling
 - [Contributing](./CONTRIBUTING.md)
