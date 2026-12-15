@@ -1,15 +1,15 @@
 [![CI](https://github.com/biggora/connect-caminte/actions/workflows/ci.yml/badge.svg)](https://github.com/biggora/connect-caminte/actions/workflows/ci.yml)
-[![NPM version](https://badge.fury.io/js/connect-caminte.svg)](https://badge.fury.io/js/connect-caminte)
+[![NPM version](https://badge.fury.io/js/connect-caminte.svg)](https://www.npmjs.com/package/connect-caminte)
 # CrossDB Session Storage for [Connect](http://www.senchalabs.org/connect/)
 
 connect-caminte is a Cross DataBase session store for [Connect](http://www.senchalabs.org/connect/) backed by [CaminteJS](http://www.gordejev.lv/)
 
 ## Supported Databases
 
-Supports all CaminteJS adapters:
+Supports CaminteJS database adapters:
 
-    memory, redis, mongodb, mongoose, mysql, mariadb, postgres, sqlite3, firebird,
-    couchdb (nano), couchbase, rethinkdb, neo4j, arango, cassandra, tingodb, riak
+    memory, mysql, mariadb, postgres, sqlite3, firebird, mongodb, mongoose, redis,
+    couchdb (nano), couchbase, rethinkdb, neo4j, arango (arangodb), cassandra, tingodb, riak
 
 <table>
     <tr>
@@ -211,12 +211,17 @@ The following projects use connect-caminte.
 If you are using connect-caminte in a project, app, or module, get on the list below
 by getting in touch or submitting a pull request with changes to the README.
 
-### Recommend extensions
+## CaminteJS Ecosystem
+
+- [caminte](https://github.com/biggora/caminte) - Core cross-database ORM for Node.js
+- [caminte-cli](https://github.com/biggora/caminte-cli) - CLI scaffolding tool for models, routes, tests and OpenAPI
+- [caminte-generator](https://github.com/biggora/caminte-generator) - RESTful Express 5 application generator
+
+### Recommended extensions
 
 - [Bootstrap Fancy File Plugin](http://biggora.github.io/bootstrap-fancyfile/)
 - [Bootstrap Ajax Typeahead Plugin](https://github.com/biggora/bootstrap-ajax-typeahead)
-- [TrinteJS - Javascrpt MVC Framework for Node.JS](http://www.trintejs.com/)
-- [CaminteJS - Cross-db ORM for NodeJS](http://www.gordejev.lv/)
+- [TrinteJS - JavaScript MVC Framework for Node.JS](http://www.trintejs.com/)
 - [Middleware exposing user-agent for NodeJS](https://github.com/biggora/express-useragent)
 - [2CO NodeJS adapter for 2checkout API payment gateway](https://github.com/biggora/2co)
 
