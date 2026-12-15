@@ -1,10 +1,9 @@
 # Migration Guide
 
-## Migrating from 0.0.4 (on npm) to the version in this repository
+## Migrating from 0.0.4 to 1.0.0
 
-The last release on npm is `connect-caminte@0.0.4` (2015-12-30). The
-version in this repository is not published yet; the number it will have
-is decided when it is.
+The previous release on npm was `connect-caminte@0.0.4` (2015-12-30). `1.0.0`
+is a major modernization requiring Node.js 18+ and `caminte@^1.0.0`.
 
 ### Node.js Version
 
@@ -12,11 +11,10 @@ is decided when it is.
 
 ### The caminte Core
 
-The store needs the upgraded `caminte` core, which is not published
-either. The `caminte@0.4.1` on npm is the code of 2018: its Redis adapter
-cannot be loaded with `redis` v4, and its MongoDB adapter hangs with
-`mongodb` v7. Until the core is published, point the dependency at a
-checkout of it.
+`connect-caminte@1.0.0` depends on `caminte@^1.0.0`, which supports modern
+database drivers (`redis` v6, `mongodb` v7, `mysql2` v3, `pg` v8, `sqlite3` v6,
+etc.). Make sure the database driver package you use is installed in your
+application alongside `connect-caminte`.
 
 ### ES6 Class-Based Store
 

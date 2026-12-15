@@ -14,9 +14,8 @@ cd connect-caminte
 npm install
 ```
 
-The store needs the current `caminte` core. The `caminte@0.4.1` on npm is
-the code of 2018 and does not work with the drivers of today. To work on
-the store against the core you are changing, link it:
+The store depends on `caminte@^1.0.0`. To work on the store against
+unreleased local changes in `caminte`, link it:
 on Windows `mklink /J node_modules\caminte ..\caminte`, elsewhere
 `npm link ../caminte`. Remove the link before you run `npm install` here.
 

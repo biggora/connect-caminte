@@ -27,10 +27,9 @@ secrets manager.
 
 ## Session Encryption
 
-The version in this repository encrypts session data at rest with
-AES-256-GCM. It is not published yet: the `connect-caminte@0.0.4` on npm
-does not have it. When enabled, all session data is encrypted before
-being stored in the database.
+`connect-caminte@1.0.0` supports encrypting session data at rest with
+AES-256-GCM (not available in `0.0.4`). When enabled, all session data is
+encrypted before being stored in the database.
 
 ```js
 const store = new CaminteStore({

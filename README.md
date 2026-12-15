@@ -39,9 +39,7 @@ database in your project as well, for example
 
     $ npm install redis
 
-The store needs the current `caminte` core. The `caminte@0.4.1` on npm is the
-code of 2018; its Redis adapter cannot be loaded with `redis` v4, and its
-MongoDB adapter hangs with `mongodb` v7.
+Requires `caminte` `>=1.0.0` (installed automatically as a dependency) and Node.js 18 or newer.
 
 ## Usage (Express 4 and Express 5)
 

@@ -2,10 +2,8 @@
 
 ## Overview
 
-The session store in this repository works with Express 4 and with
-Express 5. It is not published yet: the `connect-caminte@0.0.4` on npm is
-the code of 2015. The store is built on the `express-session` middleware,
-whose API is the same on both.
+`connect-caminte@1.0.0` works with both Express 4 and Express 5. The store is
+built on the `express-session` middleware, whose API is the same on both.
 
 ## Express 4
 

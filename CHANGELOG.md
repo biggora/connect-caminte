@@ -7,12 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-The version in `package.json` was not raised with these changes. The last
-release on npm is 0.0.4 (2015-12-30); everything below comes after it.
+## [1.0.0] - 2026-12-15
 
-The store needs the upgraded `caminte` core. The `caminte@0.4.1` on npm is
-the code of 2018: its Redis adapter cannot be loaded with `redis` v4, and
-its MongoDB adapter hangs with `mongodb` v7.
+Major modernized release (previous release on npm was `0.0.4` from 2015-12-30); everything below comes after it.
+
+Depends on `caminte@^1.0.0` and supports Node.js 18+ and Express 4 / Express 5.
 
 ### Added
 
@@ -80,16 +79,10 @@ its MongoDB adapter hangs with `mongodb` v7.
   one that conflicts with the C++20 `<version>` header on Windows and
   macOS, so a build of sqlite3 from source is affected there. The same
   overrides are in the `caminte` repository.
-- `overrides` in `package.json` also install uuid 11.1.1 in place of the
-  uuid 3 that the published `caminte` 0.4.1 depends on and that has an
-  advisory of December 2026. The Couchbase adapter of that `caminte` calls
-  `uuid.v1()`, which uuid 11 has as well. The override holds for this
-  repository only: an application that installs `caminte` 0.4.1 gets the
-  uuid 3 from it until the core is published without it.
-- Workflows on GitHub Actions for the tests and for the release on a tag
-  `v*`; Dependabot. The integration job installs the core from the
-  `biggora/caminte` repository, because the published `caminte@0.4.1`
-  cannot be used with the current drivers.
+- Updated dependency on `caminte` to `^1.0.0`.
+- Workflows on GitHub Actions for CI (`ci.yml`), npm OIDC Trusted Publishing
+  (`publish.yml` on tag `v*`, Node.js 24, `environment: npm-publish`), and
+  Dependabot.
 - A `files` whitelist: the package contains `index.js`, `lib/`,
   `types/index.d.ts` and this file. Examples, images and tests are no longer
   published.
@@ -108,5 +101,6 @@ of the repository says what it changed.
 
 First release: a session store for Connect and Express on top of CaminteJS.
 
-[Unreleased]: https://github.com/biggora/connect-caminte/compare/v.0.0.4...HEAD
+[Unreleased]: https://github.com/biggora/connect-caminte/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/biggora/connect-caminte/compare/v.0.0.4...v1.0.0
 [0.0.4]: https://github.com/biggora/connect-caminte/releases/tag/v.0.0.4
