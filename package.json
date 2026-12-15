@@ -1,7 +1,7 @@
 {
   "name": "connect-caminte",
   "description": "CrossDB session store for Connect and ExpressJS",
-  "version": "0.0.4",
+  "version": "1.0.0",
   "homepage": "https://github.com/biggora/connect-caminte/",
   "repository": {
     "type": "git",
@@ -57,7 +57,7 @@
     "node": ">=18.0.0"
   },
   "dependencies": {
-    "caminte": "^0.4.1"
+    "caminte": "^1.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
