@@ -2,7 +2,7 @@
 [![NPM version](https://badge.fury.io/js/connect-caminte.svg)](https://badge.fury.io/js/connect-caminte)
 # CrossDB Session Storage for [Connect](http://www.senchalabs.org/connect/)
 
-connect-caminte is a Cross DataBase session store for [Connect](http://www.senchalabs.org/connect/) backed by [CaminteJS](http://www.camintejs.com/)
+connect-caminte is a Cross DataBase session store for [Connect](http://www.senchalabs.org/connect/) backed by [CaminteJS](http://www.gordejev.lv/)
 
 ## Supported Databases
 
@@ -211,7 +211,7 @@ by getting in touch or submitting a pull request with changes to the README.
 - [Bootstrap Fancy File Plugin](http://biggora.github.io/bootstrap-fancyfile/)
 - [Bootstrap Ajax Typeahead Plugin](https://github.com/biggora/bootstrap-ajax-typeahead)
 - [TrinteJS - Javascrpt MVC Framework for Node.JS](http://www.trintejs.com/)
-- [CaminteJS - Cross-db ORM for NodeJS](http://www.camintejs.com/)
+- [CaminteJS - Cross-db ORM for NodeJS](http://www.gordejev.lv/)
 - [Middleware exposing user-agent for NodeJS](https://github.com/biggora/express-useragent)
 - [2CO NodeJS adapter for 2checkout API payment gateway](https://github.com/biggora/2co)
 
