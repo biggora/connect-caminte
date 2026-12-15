@@ -116,6 +116,67 @@ Express 5's version.
   * `poolSize` Maximum pool connections (default: 10)
   * `poolMin` Minimum pool connections (honoured by the mongo driver)
 
+## Methods
+
+The methods `express-session` calls:
+
+  * `get(sid, callback)` - read a session that has not expired
+  * `set(sid, session, callback)` - write a session
+  * `destroy(sid, callback)` - delete a session
+  * `touch(sid, session, callback)` - extend the life of a session
+
+The rest:
+
+  * `length(callback)` - count the sessions
+  * `all(callback)` - list the sessions
+  * `clear(callback)` - delete every session
+  * `stats(callback)` / `healthCheck(callback, {expiredThreshold})` - see Monitoring
+  * `cleanup(callback)` - clear the timers
+  * `shutdown(callback)` - clear the timers and close the connection; `close` is another name of it
+
+## Events
+
+`store.on(event, listener)` and `store.off(event, listener)`, for the
+life of a session:
+
+| Event | Arguments |
+|-------|-----------|
+| `create` | `sid`, the record written |
+| `update` | `sid`, the record written |
+| `destroy` | `sid` |
+| `touch` | `sid`, the new expiry |
+| `error` | the error, `sid` |
+| `warning` | the error, `info` (from `healthCheck`) |
+
+Any other event name goes to the emitter of `express-session` itself.
+
+## What is stored
+
+A collection (or table) named by `collection`:
+
+```js
+{
+  sid: String,              // indexed, unique
+  session_data: JSON,       // the session; a string with `encrypt` or a `serializer`
+  expires: Date,            // indexed
+  expireAfterSeconds: Number,
+  ip: String,               // 'localhost' by default
+  loggedIn: Number,         // 0 or 1
+  user: String              // 'guest' by default
+}
+```
+
+A session id has to be 16 to 128 characters of letters, digits, `-` and
+`_`; anything else is refused before the database is asked.
+
+## Documentation
+
+- [Changelog](./CHANGELOG.md)
+- [Migration guide](./docs/MIGRATION.md) - from 0.0.4 on npm to this version
+- [Express 5 compatibility](./docs/EXPRESS5-COMPAT.md)
+- [Security configuration](./docs/SECURITY.md) - encryption, cookies, shutdown, pooling
+- [Contributing](./CONTRIBUTING.md)
+
 ## Monitoring
 
 `stats(callback)` returns a point-in-time snapshot (session counts,
@@ -192,8 +253,3 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 - Visit the [author website](http://www.gordejev.lv).
 - Follow [@biggora](https://twitter.com/#!/biggora) on Twitter for updates.
 - Report issues on the [github issues](https://github.com/biggora/connect-caminte/issues) page.
-
-[![Analytics](https://ga-beacon.appspot.com/UA-22788134-5/connect-caminte/readme)](https://github.com/igrigorik/ga-beacon)
-
-[![Bitdeli Badge](https://d2weczhvl823v0.cloudfront.net/biggora/connect-caminte/trend.png)](https://bitdeli.com/free "Bitdeli Badge")
-

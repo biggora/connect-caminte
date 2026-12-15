@@ -1,50 +1,44 @@
 # Migration Guide
 
-## Migrating from v0.0.3 to v0.0.4
+## Migrating from 0.0.4 (on npm) to the version in this repository
+
+The last release on npm is `connect-caminte@0.0.4` (2015-12-30). The
+version in this repository is not published yet; the number it will have
+is decided when it is.
 
 ### Node.js Version
 
-**Minimum:** Node.js 18.x or later.
+**Minimum:** Node.js 18.x or later (`engines.node` is `>=18.0.0`).
 
-v0.0.4 drops support for Node.js versions below 18. If you need older Node.js support,
-stay on v0.0.3.
+### The caminte Core
+
+The store needs the upgraded `caminte` core, which is not published
+either. The `caminte@0.4.1` on npm is the code of 2018: its Redis adapter
+cannot be loaded with `redis` v4, and its MongoDB adapter hangs with
+`mongodb` v7. Until the core is published, point the dependency at a
+checkout of it.
 
 ### ES6 Class-Based Store
 
-The session store has been rewritten from prototype-based inheritance to ES6 classes.
-The public API remains the same, but if you were extending the store class, update
-your code:
-
-**Before (v0.0.3):**
-```js
-var CaminteStore = require('connect-caminte')(session);
-var store = new CaminteStore(options, callback);
-```
-
-**After (v0.0.4):**
-```js
-// Same usage - no changes needed for basic usage
-const CaminteStore = require('connect-caminte')(session);
-const store = new CaminteStore(options, callback);
-```
+The session store has been rewritten from prototype-based inheritance to
+an ES6 class. The options and the methods are the same, but code that
+reached into the prototype of the store has to change.
 
 ### New Methods
 
-v0.0.4 adds several new methods to the session store:
-
 | Method | Description |
 |--------|-------------|
-| `touch(sid, session, callback)` | Extend session expiration |
-| `cleanup(callback)` | Clear timers and release resources |
-| `shutdown(callback)` | Full shutdown including database connection |
-| `on(event, listener)` | Listen for session lifecycle events |
-| `off(event, listener)` | Remove event listener |
-| `stats(callback)` | Get store statistics and memory usage |
-| `healthCheck(callback)` | Check store connection health |
+| `touch(sid, session, callback)` | Extend the expiration of a session |
+| `cleanup(callback)` | Clear the timers |
+| `shutdown(callback)` | Clear the timers and close the connection; the callback gets `null` or an error |
+| `on(event, listener)` | Listen for the events below |
+| `off(event, listener)` | Remove a listener |
+| `stats(callback)` | A snapshot: the counts of sessions, memory use, and what the store was configured with |
+| `healthCheck(callback, { expiredThreshold })` | Says whether the store answers, and whether more than the threshold (0.5) of the sessions are expired |
+
+`close(callback)` is another name of `shutdown`.
 
 ### Session Lifecycle Events
-
-v0.0.4 emits events for session operations:
 
 ```js
 store.on('create', function(sid, data) {
@@ -66,60 +60,65 @@ store.on('touch', function(sid, newExpires) {
 store.on('error', function(err, sid) {
   console.error('Session error:', err, sid);
 });
+
+store.on('warning', function(err, info) {
+  // from healthCheck, when the threshold of expired sessions is exceeded
+  console.warn(err.message, info.expiredRatio);
+});
 ```
 
 ### New Configuration Options
 
-v0.0.4 adds new configuration options:
-
 ```js
 new CaminteStore({
-  // Existing options
+  // The options of 0.0.4
   driver: 'mongodb',
   collection: 'session',
   db: { host: '127.0.0.1', port: 27017, database: 'myapp' },
   maxAge: 86400000,
   clear_interval: 3600,
 
-  // New in v0.0.4:
-  encrypt: true,                           // Enable AES-256-GCM encryption
-  encryptionSecret: process.env.ENC_KEY,   // Encryption key
-  serializer: customSerializer,            // Custom serializer (stringify/parse)
-  pooling: true,                           // Enable connection pooling
-  poolSize: 10                             // Max pool connections
+  // New:
+  encrypt: true,                           // AES-256-GCM encryption
+  encryptionSecret: process.env.ENC_KEY,   // required when encrypt is set
+  serializer: customSerializer,            // with stringify and parse (default: JSON)
+  pooling: true,                           // for the drivers that honour it
+  poolSize: 10,                            // connections at the most
+  poolMin: 2                               // connections at the least (MongoDB)
 });
 ```
 
 ### Session ID Validation
 
-v0.0.4 validates session IDs before processing. Session IDs must:
-- Be 16-128 characters long
-- Contain only alphanumeric characters, hyphens, or underscores
-- Not contain SQL injection patterns, path traversal, or null bytes
+A session id is checked before anything is read from or written to the
+database. It has to be 16 to 128 characters long, of letters, digits, `-`
+and `_` (which is what `express-session` generates); anything else is
+refused with `Invalid session ID format`, without a query.
 
-If your application uses custom session ID generators, ensure they produce IDs
-matching these constraints.
+A generator of ids of your own has to stay within that.
 
 ### Session Data Sanitization
 
-v0.0.4 sanitizes session data before storage:
-- Only the session's own properties are kept; the keys `__proto__`, `constructor`
-  and `prototype` are dropped, every other key is kept as it is
-- String values are truncated to 10,000 characters
-- Script tags are removed from string values
-- Arrays are kept in full, only their string elements are sanitized
-- Plain nested objects are sanitized recursively; a `Date`, a `Buffer` or an
-  instance of a class (such as the session `Cookie`) is stored untouched
+Before a session is stored:
 
-If your sessions store large data objects, consider reducing their size or
-using a custom serializer.
+- Only the session's own properties are kept; the keys `__proto__`,
+  `constructor` and `prototype` are dropped, every other key is kept as
+  it is
+- A string is cut at 10,000 characters and loses its `<script>` tags
+- An array is kept in full; only its string elements are sanitized
+- A plain nested object is sanitized recursively; a `Date`, a `Buffer`
+  or an instance of a class (such as the session `Cookie`) is stored
+  untouched
+
+A session that holds large data should be made smaller, or stored with a
+serializer of its own.
 
 ### Graceful Shutdown
 
-v0.0.4 requires explicit cleanup to prevent memory leaks:
+The timer of `clear_interval` no longer keeps the process alive, and the
+connection is closed by `shutdown`:
 
 ```js
-// On application shutdown
 process.on('SIGTERM', function() {
   store.shutdown(function(err) {
     if (err) console.error('Shutdown error:', err);
@@ -130,15 +129,21 @@ process.on('SIGTERM', function() {
 
 ### Breaking Changes
 
-1. **Node.js 18+ required** - Drop support for older versions
-2. **Session ID validation** - Invalid session IDs now return errors instead of being silently accepted
-3. **Data sanitization** - Session data is sanitized, which may strip certain keys or truncate values
+1. **Node.js 18+** is required
+2. **Session id validation**: an id that is not valid is an error now; it
+   used to be passed on to the database
+3. **Data sanitization**: the three keys above are dropped, and long
+   strings are cut
+4. **The published core does not do**: the store needs the `caminte` of
+   its repository
 
-### Step-by-Step Migration
+### Step by Step
 
-1. Update Node.js to 18.x or later
-2. Update the package: `npm install connect-caminte@latest`
-3. Add shutdown handling to your application
-4. Test session creation/retrieval to ensure data sanitization doesn't affect your data
-5. (Optional) Enable encryption for sensitive session data
-6. (Optional) Add event listeners for monitoring
+1. Move to Node.js 18 or later
+2. Make the application use the `caminte` of its repository, then this
+   `connect-caminte`
+3. Add the shutdown handler to the application
+4. Store and read a session, to see that the sanitization leaves your
+   data as it needs it
+5. (Optional) Turn encryption on for sensitive session data
+6. (Optional) Listen for the events, for monitoring

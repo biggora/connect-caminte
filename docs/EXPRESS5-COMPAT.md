@@ -2,10 +2,12 @@
 
 ## Overview
 
-connect-caminte v0.0.4 is compatible with both Express 4 and Express 5. The session store
-uses the `express-session` middleware, which maintains a stable API across Express versions.
+The session store in this repository works with Express 4 and with
+Express 5. It is not published yet: the `connect-caminte@0.0.4` on npm is
+the code of 2015. The store is built on the `express-session` middleware,
+whose API is the same on both.
 
-## Express 4 (Current Stable)
+## Express 4
 
 ```js
 const express = require('express');
@@ -29,8 +31,7 @@ app.use(session({
 
 ## Express 5
 
-Express 5 uses the same `express-session` middleware. The only changes are in the
-Express framework itself (routing, middleware chaining), not in the session store API.
+The same code, with Express 5 in place of Express 4:
 
 ```js
 const express = require('express');
@@ -56,100 +57,88 @@ app.use(session({
 
 ### Store Constructor
 
-The store factory accepts either the `express-session` module or the Express module:
+The factory takes the `express-session` module, and finds the `Store`
+class on it:
 
 ```js
-// Both work:
-const CaminteStore = require('connect-caminte')(session);        // express-session
-const CaminteStore = require('connect-caminte')(express);        // Express 3 (legacy)
+const CaminteStore = require('connect-caminte')(session);   // express-session
 ```
 
-Internally, the factory resolves the Store base class:
+Inside, it is `connect.Store || connect.session.Store`: the second name
+is where Express 3 kept the class (`express.session.Store`). Express 4
+and Express 5 have no session module of their own, so passing the
+Express module to the factory does not work on them.
 
-```js
-const Store = connect.Store || connect.session.Store;
-```
+### Express 5 Changes That Do Not Reach the Store
 
-This ensures compatibility with:
-- Express 3: `express.session.Store`
-- Express 4: `session.Store` (from express-session)
-- Express 5: `session.Store` (from express-session)
-
-### Express 5 Breaking Changes (Not Affecting Sessions)
-
-These Express 5 changes do NOT affect the session store:
-
-| Change | Impact on Sessions |
-|--------|-------------------|
+| Change | Effect on the store |
+|--------|---------------------|
 | `app.del()` removed | None |
-| `req.host` returns hostname only | None |
+| `req.host` is the host name alone | None |
 | `req.query` is a getter | None |
-| Path route matching updated | None |
-| Promise-based middleware | None - session middleware is sync |
+| Route matching (`:name` takes one segment; `{.:format}` and so on) | None: the store has no route |
+| Middleware may return a promise | None: `express-session` calls the store with callbacks |
 
-### Required Methods
+### The Methods express-session Asks For
 
-connect-caminte implements all methods required by `express-session`:
+| Method | What it does |
+|--------|--------------|
+| `get(sid, callback)` | Reads a session that has not expired |
+| `set(sid, session, callback)` | Writes a session |
+| `destroy(sid, callback)` | Deletes a session |
+| `touch(sid, session, callback)` | Extends the life of a session |
+| `length(callback)` | Counts the sessions |
+| `clear(callback)` | Deletes every session |
+| `all(callback)` | Lists the sessions |
 
-| Method | Status | Description |
-|--------|--------|-------------|
-| `get(sid, callback)` | Implemented | Retrieve session |
-| `set(sid, session, callback)` | Implemented | Store session |
-| `destroy(sid, callback)` | Implemented | Remove session |
-| `touch(sid, session, callback)` | Implemented | Extend expiration |
-| `length(callback)` | Implemented | Count sessions |
-| `clear(callback)` | Implemented | Remove all sessions |
-| `all(callback)` | Implemented | List all sessions |
+### TypeScript
 
-### TypeScript Support
+The type definitions are in `types/index.d.ts`. They describe the store
+and its options; they do not depend on the types of Express.
 
-TypeScript type definitions are included at `types/index.d.ts`. These work with
-both Express 4 and Express 5 TypeScript definitions.
+## How Express 5 Is Tested
 
-## Testing Express 5 Compatibility
+`test/express-compat.test.js` runs the same suite of requests twice: on
+`express` 4 (the dependency `express`) and on Express 5 (the dependency
+`express5`, an alias of `express@^5`). `npm test` runs it; on its own:
 
 ```bash
-# Install Express 5
-npm install express@5
-
-# Run the session store tests
-npm test
-
-# Run with a specific database driver
-CAMINTE_DRIVER=mongodb npm test
+npm run test:express
 ```
 
 ## Troubleshooting
 
-### "Store is not a constructor"
+### "Store is not a constructor" or "Class extends value undefined"
 
-Ensure you pass the `express-session` module (not Express itself) to the factory:
+The factory was given the Express module instead of `express-session`:
 
 ```js
 // Correct
 const session = require('express-session');
 const CaminteStore = require('connect-caminte')(session);
 
-// Incorrect (Express 4/5)
+// Wrong on Express 4 and 5
 const express = require('express');
-const CaminteStore = require('connect-caminte')(express); // Won't work
+const CaminteStore = require('connect-caminte')(express);
 ```
 
 ### Session Not Persisting
 
-Check that `resave` and `saveUninitialized` are set:
+Check that `resave` and `saveUninitialized` are set as you mean them, and
+that the database of the `driver` is reachable: a store that cannot
+connect logs the error and answers every request with an error.
 
 ```js
 app.use(session({
-  resave: false,            // Required in Express 4/5
-  saveUninitialized: false, // Recommended for security
+  resave: false,
+  saveUninitialized: false,
   // ...
 }));
 ```
 
 ### Cookie Not Set in Express 5
 
-Ensure `cookie.secure` is only `true` when using HTTPS:
+A `secure` cookie goes out over HTTPS only:
 
 ```js
 cookie: {

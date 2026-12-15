@@ -35,6 +35,15 @@ its MongoDB adapter hangs with `mongodb` v7.
 - Detection of a Passport.js session, and a sanitized user name
 - TypeScript definitions (`types/index.d.ts`)
 - Compatibility with Express 5, documented in `docs/EXPRESS5-COMPAT.md`
+- The README lists the methods, the events and what the store keeps in a
+  record. The guides were checked against the code: `docs/MIGRATION.md`
+  was written as a migration from 0.0.3 to 0.0.4, which is the release
+  on npm and has none of this, and it is the migration from that release
+  to this version now; `docs/EXPRESS5-COMPAT.md` had the factory accept
+  the Express module for Express 3 and refuse it a page later, and a
+  `CAMINTE_DRIVER` the tests do not read; `docs/SECURITY.md` says which
+  drivers honour the pool options and which Redis sets an expiry on. The
+  tracking beacons of two services that are gone were removed.
 - An integration suite against Redis and MongoDB
   (`test/integration/redis-mongo.test.js`): it connects to
   `127.0.0.1:6379` and `127.0.0.1:27017` unless `CC_REDIS_PORT` and

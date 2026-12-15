@@ -27,8 +27,10 @@ secrets manager.
 
 ## Session Encryption
 
-v0.0.4 supports AES-256-GCM encryption for session data at rest. When enabled,
-all session data is encrypted before being stored in the database.
+The version in this repository encrypts session data at rest with
+AES-256-GCM. It is not published yet: the `connect-caminte@0.0.4` on npm
+does not have it. When enabled, all session data is encrypted before
+being stored in the database.
 
 ```js
 const store = new CaminteStore({
@@ -93,11 +95,12 @@ app.use(session({
 connect-caminte validates all session IDs before processing:
 
 - **Length**: 16-128 characters
-- **Characters**: Alphanumeric, hyphens, underscores only
-- **Rejected patterns**: SQL injection, path traversal, null bytes, script tags
+- **Characters**: letters, digits, hyphens and underscores only
+- **Everything else is refused**, before the database is asked: an id with
+  a quote, a slash, a null byte or a script tag fails that one check
 
-Invalid session IDs return an error without querying the database, preventing
-injection attacks.
+An invalid session id gets an error (`Invalid session ID format`) without
+a query, so nothing from a cookie reaches the database.
 
 ## Data Sanitization
 
@@ -125,11 +128,13 @@ const store = new CaminteStore({
 
 For MongoDB and Redis, native TTL is more efficient than timer-based cleanup:
 
-**MongoDB**: A TTL index is automatically created on the `expires` field.
-MongoDB's background thread removes expired documents every 60 seconds.
+**MongoDB**: A TTL index is created on the `expires` field once the
+store is connected. MongoDB's background thread removes expired documents
+every 60 seconds.
 
-**Redis**: Key expiration is set per-session during `set()` operations.
-Redis handles expiration natively without additional overhead.
+**Redis**: On a server of 7.4 or later, every `set()` sets a per-field
+expiry on the session hash (`HEXPIRE`). On an older server the store
+finds that out and leaves the expiry to `clear_interval`.
 
 ## Graceful Shutdown
 
@@ -190,8 +195,10 @@ const store = new CaminteStore({
 });
 ```
 
-Pooling configuration is passed to the underlying database driver. This is most
-useful for MySQL, PostgreSQL, and other SQL databases.
+The pool options are passed on only where the caminte adapters honour
+them: `mysql` and `mariadb` (`pool`, `connectionLimit`), and `mongo`,
+`mongodb` and `mongoose` (`poolSize`, `minPoolSize`). On every other
+driver nothing is passed on, and `stats()` reports `pool_supported: false`.
 
 ## Production Checklist
 
