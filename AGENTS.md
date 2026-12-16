@@ -66,3 +66,5 @@ the pending count. `npm run test:integration` runs that suite separately.
 Historical results are in [the baseline](./docs/maintenance/baseline-2026-12-16.md).
 SQLite lifecycle regressions and validation are recorded in
 [the SQLite follow-up](./docs/maintenance/sqlite-lifecycle-2026-12-16.md).
+The subsequent archive-consumer check with separate process restarts is in
+[the independent SQLite recheck](./docs/maintenance/sqlite-independent-recheck-2026-12-16.md).
