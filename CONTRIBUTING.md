@@ -1,7 +1,7 @@
 # Contributing to connect-caminte
 
-connect-caminte is its own repository, next to `caminte`, `caminte-cli` and
-`caminte-generator`.
+connect-caminte is an independent repository; no sibling checkout is required.
+See [AGENTS.md](https://github.com/biggora/connect-caminte/blob/master/AGENTS.md) for a file map and change recipes.
 
 ## Getting started
 
@@ -11,13 +11,11 @@ Node.js 18 or newer) and npm.
 ```bash
 git clone https://github.com/biggora/connect-caminte.git
 cd connect-caminte
-npm install
+npm ci
 ```
 
-The store depends on `caminte@^1.0.0`. To work on the store against
-unreleased local changes in `caminte`, link it:
-on Windows `mklink /J node_modules\caminte ..\caminte`, elsewhere
-`npm link ../caminte`. Remove the link before you run `npm install` here.
+The store depends on `caminte@^1.0.0`; `npm ci` installs the version selected
+by package-lock.json. Verify it with `npm ls caminte`.
 
 ## Before you open a pull request
 
@@ -26,14 +24,87 @@ npm run lint          # ESLint; it must end without an error
 npm test              # features, security, Express compatibility, integration, types
 ```
 
-`npm test` includes the integration suite. It connects to Redis and MongoDB
-on `127.0.0.1:6379` and `127.0.0.1:27017`; move the ports with
-`CC_REDIS_PORT` and `CC_MONGO_PORT`. Without the servers the suite skips
-its tests and says so, so run it once with the servers up before you open
-the pull request.
+`npm test` includes integration tests against Redis and MongoDB, and then
+TypeScript checking. By default it connects to `127.0.0.1:6379` and
+`127.0.0.1:27017`. Use dedicated test servers, not an existing application
+database. Tests can skip when servers are unreachable or authentication
+fails; inspect the pending count and stderr.
 
 The suites on their own: `npm run test:features`, `npm run test:security`,
 `npm run test:express`, `npm run test:integration`, `npm run check:types`.
+
+## Dedicated integration databases
+
+One option is disposable Docker containers, with no mounted volumes:
+
+```bash
+docker run --rm -d --name connect-caminte-test-redis -p 127.0.0.1:16379:6379 redis:7-alpine
+docker run --rm -d --name connect-caminte-test-mongo -p 127.0.0.1:17017:27017 mongo:7
+docker exec connect-caminte-test-redis redis-cli ping
+docker exec connect-caminte-test-mongo mongosh --quiet --eval 'db.adminCommand({ping:1}).ok'
+```
+
+Wait for both probes to succeed, then run the suite using the mapped ports:
+
+```bash
+CC_REDIS_PORT=16379 CC_MONGO_PORT=17017 npm run test:integration
+```
+
+In PowerShell:
+
+```powershell
+$env:CC_REDIS_PORT = '16379'
+$env:CC_MONGO_PORT = '17017'
+npm run test:integration
+Remove-Item Env:CC_REDIS_PORT, Env:CC_MONGO_PORT
+```
+
+Stop only these containers afterwards:
+`docker stop connect-caminte-test-redis connect-caminte-test-mongo`.
+They are removed automatically by `--rm`. If the example ports are occupied,
+choose unused ones and update the environment variables accordingly.
+
+## Published core and local core
+
+The normal source-tree test result uses the locked npm dependency. Its CI
+test jobs replace that with a packed core checkout; report that as a separate
+compatibility check. The package job instead installs the archive with
+ordinary published dependencies.
+
+To reproduce the local-core path, run `npm pack --ignore-scripts` in the core
+checkout, then install that archive here:
+
+```bash
+npm install --no-save --package-lock=false "/absolute/path/to/caminte-VERSION.tgz"
+npm ls caminte
+npm test
+```
+
+Use the actual archive path. This avoids inheriting a linked checkout's
+development dependencies. Run `npm ci` to restore the locked dependency.
+
+## Baseline and archive contents
+
+Record `git rev-parse HEAD`, `node --version`, `npm --version` and
+`npm ls caminte` inside this repository, along with integration ports,
+warnings and skips. The
+[December 2026 baseline](https://github.com/biggora/connect-caminte/blob/master/docs/maintenance/baseline-2026-12-16.md) separates
+the ordinary run from a run against dedicated databases.
+
+`npm pack --dry-run --json --ignore-scripts` lists publishable files.
+The package includes its consumer guides under `docs/`, this contribution
+guide and LICENSE (the same MIT text as README.md). Historical reports,
+agent instructions, test tooling and examples remain repository-only.
+
+From a source checkout, run `node scripts/check-package.js`. It installs the
+archive into a new temporary project with normal npm dependencies, checks
+documentation and links, then verifies HTTP session persistence and logout
+using the memory adapter with Express 4 and 5. It also compiles a TypeScript
+consumer against the installed declarations. No Redis or MongoDB server is
+needed; network access is required for npm dependencies. CI and publishing
+run this check without replacing the core. Successful temporary projects
+are removed; failures retain the project and print its path. For a nonstandard
+npm layout, use `npm exec -- node scripts/check-package.js`.
 
 ## Code
 
@@ -61,5 +132,5 @@ driver and the version of its driver, and the express-session version.
 
 ## License
 
-The package declares the MIT license. By contributing, you agree that your
-contributions will be licensed under it as well.
+The package declares the [MIT license](./LICENSE). By contributing, you agree
+that your contributions will be licensed under it as well.

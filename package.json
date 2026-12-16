@@ -49,6 +49,9 @@
     "index.js",
     "lib/",
     "types/index.d.ts",
+    "docs/*.md",
+    "CONTRIBUTING.md",
+    "LICENSE",
     "CHANGELOG.md"
   ],
   "scripts": {

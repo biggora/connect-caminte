@@ -1,15 +1,22 @@
 [![CI](https://github.com/biggora/connect-caminte/actions/workflows/ci.yml/badge.svg)](https://github.com/biggora/connect-caminte/actions/workflows/ci.yml)
 [![NPM version](https://badge.fury.io/js/connect-caminte.svg)](https://www.npmjs.com/package/connect-caminte)
-# CrossDB Session Storage for [Connect](http://www.senchalabs.org/connect/)
+# CaminteJS session store for Express and Connect
 
-connect-caminte is a Cross DataBase session store for [Connect](http://www.senchalabs.org/connect/) backed by [CaminteJS](http://www.gordejev.lv/)
+`connect-caminte` stores `express-session` sessions through the
+[CaminteJS ORM](https://github.com/biggora/caminte). Use the same store API
+with Express 4 or 5 and choose a database adapter for persistence. The
+factory takes `express-session`, not the Express module itself.
+
+Memory storage is useful for local examples; it loses sessions on restart
+and does not share sessions between processes. Database-specific TTL,
+pooling and cleanup behavior is described below.
 
 ## Supported Databases
 
 Supports CaminteJS database adapters:
 
     memory, mysql, mariadb, postgres, sqlite3, firebird, mongodb, mongoose, redis,
-    couchdb (nano), couchbase, rethinkdb, neo4j, arango (arangodb), cassandra, tingodb, riak
+    nano (CouchDB), couchbase, rethinkdb, neo4j, arango (ArangoDB), cassandra, tingodb, riak
 
 <table>
     <tr>
@@ -35,31 +42,42 @@ Supports CaminteJS database adapters:
 ## Installation
 
 Installation is done using the Node Package Manager (npm). If you don't have npm installed on your system you can download it from [npmjs.org](http://npmjs.org/)
-To install connect-caminte in your project:
+To install the store and the dependencies used in the example:
 
-    $ npm install connect-caminte
+    $ npm install connect-caminte express express-session
 
 CaminteJS has no runtime dependency of its own: install the driver of your
 database in your project as well, for example
 
     $ npm install redis
 
-Requires `caminte` `>=1.0.0` (installed automatically as a dependency) and Node.js 18 or newer.
+The package depends on `caminte@^1.0.0`, installed automatically, and declares
+Node.js 18 or newer. Individual database drivers may require a newer Node version.
 
 ## Usage (Express 4 and Express 5)
 
+This example uses `memory` and needs no database server. Set `SESSION_SECRET`
+in your environment, save the code as `app.js`, and run `node app.js`.
+For example, in PowerShell use `$env:SESSION_SECRET = 'local-development-secret'`;
+in a POSIX shell use `export SESSION_SECRET='local-development-secret'`.
+Use a private, randomly generated secret for a deployed application.
+Open `http://localhost:3000/` twice in the same browser to see the saved session.
+
 ```js
 const express = require('express');
-const cookieParser = require('cookie-parser');
 const session = require('express-session');
 const CaminteStore = require('connect-caminte')(session);
 const app = express();
+const store = new CaminteStore({
+    driver: 'memory',
+    maxAge: 60000,
+    clear_interval: 0
+});
 
-app.use(cookieParser());
 app.use(session({
     name: 'connect.sid',
     // Never hardcode secrets: read them from the environment.
-    secret: process.env.SESSION_SECRET || 'replace-me-via-SESSION_SECRET-env-var',
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
     cookie: {
@@ -67,19 +85,7 @@ app.use(session({
         httpOnly: true,
         sameSite: 'lax'
     },
-    store: new CaminteStore({
-        driver: 'redis',            // any caminte driver: memory, redis, mongo, mysql, sqlite3, ...
-        collection: 'mysession',
-        db: {
-            host: '127.0.0.1',
-            port: 6379
-        },
-        maxAge: 300000,             // 5 min
-        clear_interval: 60,         // 1 min (0 = disabled)
-        // Optional AES-256-GCM encryption of session data at rest:
-        // encrypt: true,
-        // encryptionSecret: process.env.SESSION_ENCRYPTION_SECRET,
-    })
+    store: store
 }));
 
 app.get('/', function (req, res) {
@@ -94,12 +100,38 @@ app.get('/', function (req, res) {
     }
 });
 
-app.listen(3000);
+const server = app.listen(3000);
+
+function shutdown() {
+    server.close(function () {
+        store.shutdown(function () {});
+    });
+}
+process.once('SIGINT', shutdown);
+process.once('SIGTERM', shutdown);
 ```
 
-Works the same on Express 5 — the middleware stack (`cookie-parser` +
-`express-session`) is router-agnostic; only swap `require('express')` for
-Express 5's version.
+The same code works with Express 5: install that major version of Express
+and continue using `require('express')` and `express-session`.
+
+`cookie-parser` is not required by the example. For a Redis-backed store,
+install `redis`, start a dedicated Redis server, and replace the store
+configuration with:
+
+```js
+const store = new CaminteStore({
+    driver: 'redis',
+    collection: 'mysession',
+    db: { host: '127.0.0.1', port: 6379 },
+    maxAge: 60000,
+    clear_interval: 60
+});
+```
+
+Use canonical core names such as `postgres` and `arango`, not the database
+product names `postgresql` and `arangodb`. A listed adapter is not evidence
+that every session-store feature was integration-tested on that database;
+the real-database suite currently covers Redis and MongoDB.
 
 ## Options
   * `driver` Database driver name (`memory` by default)
@@ -118,6 +150,11 @@ Express 5's version.
   * `pooling` Enable connection pooling management. Honest per driver: honoured by `mysql`/`mariadb` (pool + `connectionLimit`) and `mongo`/`mongodb` (`poolSize`/`minPoolSize`); reported as `pool_supported: false` in `stats()` for all other drivers.
   * `poolSize` Maximum pool connections (default: 10)
   * `poolMin` Minimum pool connections (honoured by the mongo driver)
+
+Both `cookie.maxAge` and store `maxAge` are milliseconds; `clear_interval`
+is seconds. `cleanup()` releases timers, while `shutdown()` / `close()`
+also closes database resources. See the security guide for native expiry
+and encryption configuration.
 
 ## Methods
 
@@ -179,6 +216,11 @@ A session id has to be 16 to 128 characters of letters, digits, `-` and
 - [Express 5 compatibility](./docs/EXPRESS5-COMPAT.md)
 - [Security configuration](./docs/SECURITY.md) - encryption, cookies, shutdown, pooling
 - [Contributing](./CONTRIBUTING.md)
+- [Agent file map](https://github.com/biggora/connect-caminte/blob/master/AGENTS.md)
+
+The npm archive includes these guides, CONTRIBUTING.md and LICENSE. Local
+links describe the installed package version; examples and agent instructions
+remain repository-only. Consult CHANGELOG.md for version-specific changes.
 
 ## Monitoring
 

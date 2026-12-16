@@ -52,14 +52,14 @@ jobs:
 
       - name: Lint and test
         run: |
-          npm run lint
+          npm run lint -- scripts/check-package.js
           npm run test:features
           npm run test:security
           npm run test:express
           npm run check:types
 
       - name: Verify package contents
-        run: npm pack --dry-run
+        run: node scripts/check-package.js
 
       - name: Verify GitHub OIDC is available
         run: |
