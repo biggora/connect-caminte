@@ -11,6 +11,18 @@ Memory storage is useful for local examples; it loses sessions on restart
 and does not share sessions between processes. Database-specific TTL,
 pooling and cleanup behavior is described below.
 
+## Runnable session example
+
+[caminte-examples](https://github.com/biggora/caminte-examples) includes an
+[Express API with persistent SQLite sessions](https://github.com/biggora/caminte-examples/tree/main/examples/express-api)
+with [React + Vite](https://github.com/biggora/caminte-examples/tree/main/examples/react-vite)
+and [Vue + Vite](https://github.com/biggora/caminte-examples/tree/main/examples/vue-vite)
+clients. The application stores the selected-project preference through
+`express-session` and `connect-caminte`; it demonstrates cookie-based restoration,
+session destruction and persistence across API restarts. See the
+[session walkthrough](https://github.com/biggora/caminte-examples/blob/main/docs/sessions.md)
+for configuration and shutdown behavior. Each example's README explains setup.
+
 ## Supported Databases
 
 Supports CaminteJS database adapters:
