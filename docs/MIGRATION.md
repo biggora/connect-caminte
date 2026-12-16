@@ -16,6 +16,20 @@ database drivers (`redis` v6, `mongodb` v7, `mysql2` v3, `pg` v8, `sqlite3` v6,
 etc.). Make sure the database driver package you use is installed in your
 application alongside `connect-caminte`.
 
+Normal installation uses the published core selected by that dependency range
+and your application's lockfile. A core repository checkout or local link is
+not required. For example, an application using SQLite installs:
+
+```bash
+npm install connect-caminte express-session sqlite3
+npm ls connect-caminte caminte sqlite3
+```
+
+Use the driver for your selected adapter instead of sqlite3 when appropriate;
+its Node.js requirements may be higher than the store's declared minimum.
+Testing an unreleased core archive is a separate development procedure described
+in [CONTRIBUTING.md](../CONTRIBUTING.md#published-core-and-local-core).
+
 ### ES6 Class-Based Store
 
 The session store has been rewritten from prototype-based inheritance to
@@ -132,14 +146,12 @@ process.on('SIGTERM', function() {
    used to be passed on to the database
 3. **Data sanitization**: the three keys above are dropped, and long
    strings are cut
-4. **The published core does not do**: the store needs the `caminte` of
-   its repository
 
 ### Step by Step
 
 1. Move to Node.js 18 or later
-2. Make the application use the `caminte` of its repository, then this
-   `connect-caminte`
+2. Install `connect-caminte`, `express-session` and the selected database driver
+   from npm; inspect the resolved core version with `npm ls caminte`
 3. Add the shutdown handler to the application
 4. Store and read a session, to see that the sanitization leaves your
    data as it needs it
