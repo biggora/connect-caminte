@@ -92,7 +92,6 @@ async function check() {
     fs.writeFileSync(path.join(consumer, 'check.cjs'), `
 const assert = require('node:assert/strict');
 const http = require('node:http');
-const path = require('node:path');
 const { once } = require('node:events');
 const session = require('express-session');
 const Store = require('connect-caminte')(session);
@@ -111,8 +110,8 @@ function request(port, route, cookie) {
     });
 }
 
-async function check(express, options = { driver: 'memory' }, savedCookie) {
-    const store = new Store({ clear_interval: 1, maxAge: 60000, ...options });
+async function check(express) {
+    const store = new Store({ clear_interval: 1, maxAge: 60000, driver: 'memory' });
     const app = express();
     app.use(session({ secret: 'package-installation-test-secret', store,
         resave: false, saveUninitialized: false, cookie: { maxAge: 60000 } }));
@@ -130,14 +129,13 @@ async function check(express, options = { driver: 'memory' }, savedCookie) {
     await once(server, 'listening');
     try {
         const port = server.address().port;
-        const first = await request(port, '/', savedCookie);
+        const first = await request(port, '/');
         assert.equal(first.status, 200);
-        assert.equal(first.body.views, savedCookie ? 3 : 1);
+        assert.equal(first.body.views, 1);
         const cookie = first.headers['set-cookie'][0].split(';')[0];
         const second = await request(port, '/', cookie);
         assert.equal(second.status, 200);
-        assert.equal(second.body.views, savedCookie ? 4 : 2);
-        if (options.driver === 'sqlite3' && !savedCookie) { return cookie; }
+        assert.equal(second.body.views, 2);
         assert.equal((await request(port, '/logout', cookie)).body.destroyed, true);
         assert.equal((await request(port, '/', cookie)).body.views, 1);
     } finally {
@@ -150,9 +148,6 @@ async function main() {
     for (const name of ['express', 'express5']) {
         const express = require(name);
         await check(express);
-        const options = { driver: 'sqlite3', db: { database: path.join(__dirname, name + '.sqlite') } };
-        const cookie = await check(express, options);
-        await check(express, options, cookie);
     }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
@@ -162,6 +157,24 @@ main().catch(error => { console.error(error); process.exitCode = 1; });
     });
     assert.equal(sessions.status, 0, sessions.stdout + sessions.stderr);
     assert.equal(sessions.stderr, '', 'Session checks must not hide native SQLite errors');
+    fs.copyFileSync(path.join(__dirname, 'package-sessions.cjs'), path.join(consumer, 'sqlite.cjs'));
+    for (const expressName of ['express', 'express5']) {
+        for (const phase of ['write', 'restart', 'logout', 'immediate']) {
+            const database = path.join(consumer, expressName + (phase === 'immediate' ? '-immediate' : '') + '.sqlite');
+            const child = spawnSync(process.execPath, ['sqlite.cjs', expressName, phase,
+                database, path.join(consumer, expressName + '-cookie.json')], {
+                cwd: consumer, env, encoding: 'utf8', timeout: 15000
+            });
+            assert.ifError(child.error);
+            assert.equal(child.status, 0, child.stdout + child.stderr);
+            assert.equal(child.signal, null);
+            assert.equal(child.stderr, '', 'SQLite process must exit without native errors');
+            const result = JSON.parse(child.stdout.trim());
+            assert.equal(result.phase, phase);
+            assert.equal(result.expressName, expressName);
+            console.log('SQLite ' + expressName + ' ' + phase + ' passed (pid ' + result.pid + ')');
+        }
+    }
     fs.writeFileSync(path.join(consumer, 'check.ts'), `
 import session = require('express-session');
 import connectCaminte = require('connect-caminte');
@@ -179,7 +192,7 @@ check().then(() => {
     // Only remove the newly created directory directly inside the resolved temp directory.
     assert.equal(path.dirname(fs.realpathSync(temporary)), temporaryBase);
     assert.ok(path.basename(temporary).startsWith(pkg.name + '-package-'));
-    fs.rmSync(temporary, { recursive: true, force: true });
+    fs.rmSync(temporary, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     console.log('Archive installation, documentation and consumer checks passed.');
 }).catch(error => {
     console.error(error);

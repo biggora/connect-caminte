@@ -106,7 +106,12 @@ From a source checkout, run `node scripts/check-package.js`. It installs the
 archive into a new temporary project with normal npm dependencies, checks
 documentation and links, then verifies HTTP session persistence and logout
 using memory and SQLite with Express 4 and 5. SQLite is installed explicitly in
-the consumer, and sessions must survive shutdown and reopening the same file.
+the consumer. For each Express version, separate child processes create a
+session, restart with the same cookie/database and update it, then restart again
+to verify the update and logout. Another process shuts down immediately after
+construction. Every SQLite child uses public shutdown/close calls, checks all
+four concurrent/repeated callbacks, and renames/restores its database file.
+The parent waits for each process to exit before starting the next one.
 The HTTP checks reject native errors on stderr even when the child exits with
 status zero. The script also compiles a TypeScript
 consumer against the installed declarations. No Redis or MongoDB server is

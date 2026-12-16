@@ -23,7 +23,7 @@ Express 4 and 5. This repository is independent of the core ORM repository.
 | Store behavior and security | `test/features.test.js`, `test/security/session-store.test.js` |
 | Express integration and SQLite first-request/shutdown regressions | `test/express-compat.test.js`, `test/fixtures/sqlite-lifecycle.cjs` |
 | Real Redis/MongoDB behavior | `test/integration/redis-mongo.test.js` |
-| Archive installation, consumer types and Express sessions | `scripts/check-package.js` |
+| Archive installation, consumer types and cross-process SQLite sessions | `scripts/check-package.js`, `scripts/package-sessions.cjs` |
 
 ## Commands
 
@@ -68,3 +68,5 @@ SQLite lifecycle regressions and validation are recorded in
 [the SQLite follow-up](./docs/maintenance/sqlite-lifecycle-2026-12-16.md).
 The subsequent archive-consumer check with separate process restarts is in
 [the independent SQLite recheck](./docs/maintenance/sqlite-independent-recheck-2026-12-16.md).
+Windows/Linux automation results are in
+[the archive-process follow-up](./docs/maintenance/archive-process-checks-2026-12-16.md).

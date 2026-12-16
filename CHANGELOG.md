@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - SQLite shutdown waits for initialization and native close completion, and
   concurrent/repeated `shutdown()` or `close()` calls close the handle once.
 
+### Added
+
+- Archive-consumer checks restart SQLite sessions in separate processes for
+  Express 4 and 5, verify logout and immediate/repeated public shutdown, and
+  reject child timeouts, signals and stderr.
+
 ## [1.0.0] - 2026-12-15
 
 Major modernized release (previous release on npm was `0.0.4` from 2015-12-30); everything below comes after it.
