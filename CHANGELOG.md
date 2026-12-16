@@ -7,8 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-16
+
 ### Fixed
 
+- Migration instructions use ordinary published core dependencies; document
+  the constructor callback's existing synchronous session-model contract.
 - SQLite session operations wait for table/index initialization, including the
   first request after mounting middleware; migration errors reach callers.
 - SQLite shutdown waits for initialization and native close completion, and
@@ -16,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Bundle LICENSE and consumer guides in npm archives, with repository agent
+  instructions and clean archive installation/TypeScript checks.
 - Archive-consumer checks restart SQLite sessions in separate processes for
   Express 4 and 5, verify logout and immediate/repeated public shutdown, and
   reject child timeouts, signals and stderr.

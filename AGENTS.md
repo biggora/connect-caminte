@@ -70,3 +70,5 @@ The subsequent archive-consumer check with separate process restarts is in
 [the independent SQLite recheck](./docs/maintenance/sqlite-independent-recheck-2026-12-16.md).
 Windows/Linux automation results are in
 [the archive-process follow-up](./docs/maintenance/archive-process-checks-2026-12-16.md).
+Candidate release verification is recorded in
+[the release preparation](./docs/maintenance/release-preparation-2026-12-16.md).

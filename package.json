@@ -1,7 +1,7 @@
 {
   "name": "connect-caminte",
   "description": "Cross-database session store for Connect and Express (4 & 5) backed by CaminteJS ORM — supports Redis, MongoDB, MySQL, PostgreSQL, SQLite, MariaDB, and more with TypeScript types and optional AES-256-GCM encryption",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "homepage": "https://github.com/biggora/connect-caminte/",
   "repository": {
     "type": "git",

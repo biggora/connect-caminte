@@ -52,7 +52,7 @@ jobs:
 
       - name: Lint and test
         run: |
-          npm run lint -- scripts/check-package.js
+          npm run lint -- scripts/check-package.js scripts/package-sessions.cjs
           npm run test:features
           npm run test:security
           npm run test:express

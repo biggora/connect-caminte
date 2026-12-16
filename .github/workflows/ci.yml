@@ -49,10 +49,8 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
-      # the published caminte 0.4.1 is the code of 2018: its redis adapter cannot
-      # be loaded with redis v4, its mongodb adapter hangs with mongodb v7, and it
-      # cannot run on Node.js 24 (util.isError). The store is tested with the core
-      # as it is in its repository, packed and installed as the published package.
+      # Test unreleased core compatibility with an actual archive; the separate
+      # package job checks ordinary published dependencies without this override.
       - name: Checkout the caminte core
         uses: actions/checkout@v7
         with:
