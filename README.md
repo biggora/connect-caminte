@@ -156,6 +156,12 @@ is seconds. `cleanup()` releases timers, while `shutdown()` / `close()`
 also closes database resources. See the security guide for native expiry
 and encryption configuration.
 
+With SQLite, store operations wait internally for the session table and indexes
+to finish initializing. Mount the session middleware immediately; no readiness
+polling is needed. The optional constructor callback remains synchronous and
+receives the session model; it does not signal database readiness. Initialization
+errors reach operation callbacks (`healthCheck` reports them as unhealthy).
+
 ## Methods
 
 The methods `express-session` calls:
@@ -244,6 +250,11 @@ Shutdown the store (and its database connection) on process exit:
 store.shutdown(function () { /* connection closed */ });
 // close() is an alias of shutdown()
 ```
+
+For SQLite, `shutdown()` waits for initialization to settle and for the native
+connection's close callback. Concurrent or repeated `shutdown()` / `close()`
+calls share one close attempt; each callback receives its result. Stop accepting
+requests and finish active requests before shutting down the store.
 
 
 ## In the Wild

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- SQLite session operations wait for table/index initialization, including the
+  first request after mounting middleware; migration errors reach callers.
+- SQLite shutdown waits for initialization and native close completion, and
+  concurrent/repeated `shutdown()` or `close()` calls close the handle once.
+
 ## [1.0.0] - 2026-12-15
 
 Major modernized release (previous release on npm was `0.0.4` from 2015-12-30); everything below comes after it.

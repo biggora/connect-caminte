@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 
 const documentation = [
     'README.md',
@@ -86,11 +86,13 @@ async function check() {
     install(['express@' + pkg.devDependencies.express,
         'express5@' + pkg.devDependencies.express5,
         'express-session@' + pkg.devDependencies['express-session'],
+        'sqlite3@' + pkg.devDependencies.sqlite3,
         'typescript@' + pkg.devDependencies.typescript,
         '@types/express-session@' + pkg.devDependencies['@types/express-session']]);
     fs.writeFileSync(path.join(consumer, 'check.cjs'), `
 const assert = require('node:assert/strict');
 const http = require('node:http');
+const path = require('node:path');
 const { once } = require('node:events');
 const session = require('express-session');
 const Store = require('connect-caminte')(session);
@@ -109,8 +111,8 @@ function request(port, route, cookie) {
     });
 }
 
-async function check(express) {
-    const store = new Store({ driver: 'memory', clear_interval: 0, maxAge: 60000 });
+async function check(express, options = { driver: 'memory' }, savedCookie) {
+    const store = new Store({ clear_interval: 1, maxAge: 60000, ...options });
     const app = express();
     app.use(session({ secret: 'package-installation-test-secret', store,
         resave: false, saveUninitialized: false, cookie: { maxAge: 60000 } }));
@@ -128,27 +130,38 @@ async function check(express) {
     await once(server, 'listening');
     try {
         const port = server.address().port;
-        const first = await request(port, '/');
+        const first = await request(port, '/', savedCookie);
         assert.equal(first.status, 200);
-        assert.equal(first.body.views, 1);
+        assert.equal(first.body.views, savedCookie ? 3 : 1);
         const cookie = first.headers['set-cookie'][0].split(';')[0];
         const second = await request(port, '/', cookie);
         assert.equal(second.status, 200);
-        assert.equal(second.body.views, 2);
+        assert.equal(second.body.views, savedCookie ? 4 : 2);
+        if (options.driver === 'sqlite3' && !savedCookie) { return cookie; }
         assert.equal((await request(port, '/logout', cookie)).body.destroyed, true);
         assert.equal((await request(port, '/', cookie)).body.views, 1);
     } finally {
         await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
         await new Promise((resolve, reject) => store.shutdown(error => error ? reject(error) : resolve()));
+        await new Promise((resolve, reject) => store.close(error => error ? reject(error) : resolve()));
     }
 }
 async function main() {
-    await check(require('express'));
-    await check(require('express5'));
+    for (const name of ['express', 'express5']) {
+        const express = require(name);
+        await check(express);
+        const options = { driver: 'sqlite3', db: { database: path.join(__dirname, name + '.sqlite') } };
+        const cookie = await check(express, options);
+        await check(express, options, cookie);
+    }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
 `);
-    node(['check.cjs']);
+    const sessions = spawnSync(process.execPath, ['check.cjs'], {
+        cwd: consumer, env, encoding: 'utf8', timeout: 30000
+    });
+    assert.equal(sessions.status, 0, sessions.stdout + sessions.stderr);
+    assert.equal(sessions.stderr, '', 'Session checks must not hide native SQLite errors');
     fs.writeFileSync(path.join(consumer, 'check.ts'), `
 import session = require('express-session');
 import connectCaminte = require('connect-caminte');

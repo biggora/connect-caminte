@@ -21,7 +21,7 @@ Express 4 and 5. This repository is independent of the core ORM repository.
 | Persistent session model | `lib/session.js` |
 | Public TypeScript API | `types/index.d.ts`, `test/types-smoke.ts` |
 | Store behavior and security | `test/features.test.js`, `test/security/session-store.test.js` |
-| Express integration | `test/express-compat.test.js` |
+| Express integration and SQLite first-request/shutdown regressions | `test/express-compat.test.js`, `test/fixtures/sqlite-lifecycle.cjs` |
 | Real Redis/MongoDB behavior | `test/integration/redis-mongo.test.js` |
 | Archive installation, consumer types and Express sessions | `scripts/check-package.js` |
 
@@ -53,6 +53,9 @@ the pending count. `npm run test:integration` runs that suite separately.
   is seconds. Memory sessions do not survive restart or span processes.
 - `cleanup()` releases timers; `shutdown()` / `close()` also closes database
   resources. Tests must release stores and HTTP servers.
+- SQLite queries wait for autoupdate internally. Keep the constructor callback
+  synchronous with the session model, and close the native SQLite handle once
+  while awaiting its callback. The Express suite must expose native stderr errors.
 - Default installation resolves the core from npm and the lockfile.
   The source-tree CI tests install a packed core checkout instead; the
   separate package job tests the installed store with the published core.
@@ -61,3 +64,5 @@ the pending count. `npm run test:integration` runs that suite separately.
   driver's package in the consuming application.
 
 Historical results are in [the baseline](./docs/maintenance/baseline-2026-12-16.md).
+SQLite lifecycle regressions and validation are recorded in
+[the SQLite follow-up](./docs/maintenance/sqlite-lifecycle-2026-12-16.md).

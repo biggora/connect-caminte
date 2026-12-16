@@ -159,7 +159,7 @@ declare class CaminteStore extends Store {
   /**
    * Create a new CaminteStore instance
    * @param options - Store configuration
-   * @param callback - Called when store is ready
+   * @param callback - Called synchronously with the session model; not a database readiness signal
    * @throws When encrypt is true and encryptionSecret is missing
    */
   constructor(options?: CaminteStoreOptions, callback?: (session: any) => void);

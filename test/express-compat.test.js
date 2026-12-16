@@ -186,3 +186,17 @@ function runSuite(label, expressMod) {
 
 runSuite('Express 4', express4);
 runSuite('Express 5 (npm alias express@^5.0.1)', express5);
+
+describe('SQLite lifecycle regressions', function () {
+  this.timeout(15000);
+  ['express', 'express5', 'shutdown', 'initialization-failure'].forEach(function (scenario) {
+    it('handles ' + scenario + ' without readiness polling or double close', function () {
+      var result = require('child_process').spawnSync(process.execPath,
+        [require('path').join(__dirname, 'fixtures/sqlite-lifecycle.cjs'), scenario], {
+          cwd: require('path').resolve(__dirname, '..'), encoding: 'utf8', timeout: 10000
+        });
+      assert.strictEqual(result.status, 0, result.stdout + result.stderr);
+      assert.strictEqual(result.stderr, '', 'native SQLite errors must not be hidden by exit status 0');
+    });
+  });
+});

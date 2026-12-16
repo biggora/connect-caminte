@@ -33,6 +33,12 @@ fails; inspect the pending count and stderr.
 The suites on their own: `npm run test:features`, `npm run test:security`,
 `npm run test:express`, `npm run test:integration`, `npm run check:types`.
 
+`test:express` also runs SQLite lifecycle regressions in isolated child processes
+using temporary database files. They hold real table initialization until the
+first HTTP request reaches the store, verify migration error callbacks, and
+check concurrent/repeated shutdown and native handle release. No external
+database server is needed; the development `sqlite3` dependency must be installed.
+
 ## Dedicated integration databases
 
 One option is disposable Docker containers, with no mounted volumes:
@@ -99,7 +105,10 @@ agent instructions, test tooling and examples remain repository-only.
 From a source checkout, run `node scripts/check-package.js`. It installs the
 archive into a new temporary project with normal npm dependencies, checks
 documentation and links, then verifies HTTP session persistence and logout
-using the memory adapter with Express 4 and 5. It also compiles a TypeScript
+using memory and SQLite with Express 4 and 5. SQLite is installed explicitly in
+the consumer, and sessions must survive shutdown and reopening the same file.
+The HTTP checks reject native errors on stderr even when the child exits with
+status zero. The script also compiles a TypeScript
 consumer against the installed declarations. No Redis or MongoDB server is
 needed; network access is required for npm dependencies. CI and publishing
 run this check without replacing the core. Successful temporary projects
